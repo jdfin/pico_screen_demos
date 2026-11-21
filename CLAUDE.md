@@ -156,6 +156,7 @@ Shared by every display via `Tft`:
 - Custom DMA IRQ multiplexer (`misc/dma_extra.c`) allows multiple handlers per IRQ; `Tft` registers via `dmax_irqn_set_channel_handler()`.
 - Asynchronous operation queue (64 slots) for fill/copy operations. Operations execute in the background (the next one is started from the DMA IRQ handler); `wait_idle()` synchronizes. Anything that touches the panel directly from the main thread (pixel, print, set_rotation) calls `wait_idle()` first.
 - Copy operations DMA pixel data directly from flash (XIP) when the source is there, using `misc/util.h`'s `xip_nocache()` to bypass the cache - see "Platform Portability" below for a bug this hit.
+- Nothing may wait forever. `Tft::wait_idle()` and the op-queue-full wait go through `Tft::wait_progress()`, which gives up (and calls `Tft::recover()`: abort DMA, empty the queue, `TftIf::recover()`) if neither the queue head nor the DMA's remaining count moves for 500 ms. `TftPar8If`'s own waits (which run in the DMA interrupt handler) are bounded to 20 ms and counted. `Framebuffer::errors()` reports the total and `fb_tests.h` prints a warning after any test that triggered one. `TftSpi3If` and `TftSpi4If` do not yet bound their waits.
 - Character printing (`Tft::print()`) is the exception: it fills a small working buffer (supplied to the constructor as `work`/`work_bytes`) and writes it with the *blocking* `TftIf::write_data16_blocking()` rather than DMA.
 
 ### Backlight
