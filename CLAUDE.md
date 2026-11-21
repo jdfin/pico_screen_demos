@@ -118,7 +118,7 @@ All three present 16-bit pixel DMA to the same `Tft` code, so `Tft` doesn't care
 
 ### Test Programs
 
-One executable per board/model rather than compile-time editing, all sharing `libraries/framebuffer/test/fb_tests.h` for the actual test/demo suite (an interactive menu on USB serial: enter a test number at the `>` prompt). `fb_tests.h` is `#include`d by each test's `main()` file, not compiled separately. Tests in the table run `reinit_screen()` (set landscape, clear to black) first unless the table entry sets `keep_screen` (the `backlight_NN` tests do, so they change only the backlight).
+One executable per board/model rather than compile-time editing, all sharing `libraries/framebuffer/test/fb_tests.h` for the actual test/demo suite (an interactive menu on USB serial: enter a test number at the `>` prompt). `fb_tests.h` is `#include`d by each test's `main()` file, not compiled separately. Tests in the table run `reinit_screen()` (set landscape, clear to black) first unless the table entry sets `keep_screen` (the `backlight_NN` tests do, so they change only the backlight). The last menu entry, `run_all`, cycles through every test forever with a 2 s pause between tests (skipping the backlight tests); tests that otherwise run until a key press (`print_string_4`, `ImgButton`) are cut off after 10 s in that mode, and any key press stops the whole cycle. Tests should use `stop_requested()` instead of polling the keyboard themselves, and `test_sleep_ms()` for deliberate pauses, so `run_all` stays responsive.
 
 Framebuffer tests (`build/libraries/framebuffer/test/`):
 - `ws35_test`, `hy35_test`, `ws24_test`
