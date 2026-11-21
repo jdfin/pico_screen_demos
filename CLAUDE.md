@@ -102,6 +102,8 @@ Notes:
 - **`TftSpi3If`** (`tft_spi3_if.h/.cpp`, `spi3.pio`) - 3-wire, 9-bit SPI: D/C is sent in-band as a ninth bit; PIO state machine; CS is a GPIO managed per transaction. `spi3_test` is a standalone PIO-level test (no display).
 - **`TftPar8If`** (`tft_par8_if.h/.cpp`, `par8.pio`) - 8-bit 8080-style parallel, **write only** (RDX is just held high). D[7:0] must be eight *consecutive* GPIOs with D0 lowest; WRX is the PIO side-set pin; CSX and D/CX are plain GPIOs. Each byte is 3 PIO cycles (`byte rate = sm clock / 3`); the byte rate is a constructor argument and `freq()` reports the achieved rate. Two autopull modes: 8-bit (one byte per FIFO word) for commands/parameters, 16-bit (one big-endian pixel per FIFO word, high byte first) for pixel bursts. It relies on the DMA's 16-bit write being replicated into both halves of the 32-bit FIFO entry, same as `spi3.pio` (not yet confirmed on RP235x).
 
+`TftPar8If` can also **read** (`TftIf::read_reg()`, exposed as `Framebuffer::read_reg()`): it briefly takes D[7:0] and WRX from the PIO, bit-bangs the command and the RDX read cycles, and gives the pins back. It needs RDX wired (`rd_pin`) and must not be used from an interrupt or during a DMA burst (`Tft::read_reg()` waits for idle first). `fb_tests.h` uses it to read the controller's power mode (`RDDPM`, 0Ah) after every test and warns if the panel is in sleep-in or display-off; the `panel_status` test also dumps the ID registers, and the `bp_*` tests report the panel state after you stop them. The SPI interfaces can't read (`read_reg()` returns false).
+
 All three present 16-bit pixel DMA to the same `Tft` code, so `Tft` doesn't care which is in use.
 
 ### ILI9342C
