@@ -20,7 +20,11 @@ if (EXISTS ${picoVscode})
 endif()
 # ====================================================================================
 
-set(PICO_BOARD pico CACHE STRING "Board type")
+# Board headers for boards not in the SDK (calc_v1 is shared with the
+# pico-calc project; harmless if that checkout isn't there).
+list(APPEND PICO_BOARD_HEADER_DIRS ${CMAKE_CURRENT_LIST_DIR}/../pico-calc/boards)
+
+set(PICO_BOARD calc_v1 CACHE STRING "Board type")
 
 include(pico_sdk_import.cmake)
 
